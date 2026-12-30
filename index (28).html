@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kirana Rush - किराना एक्सप्रेस</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #FF9966, #FF5E62);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .game-container {
+            background: #FFFDF9;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 88vh;
+        }
+
+        .header {
+            background: #2C3E50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            color: #F1C40F;
+            letter-spacing: 0.5px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #34495E;
+            padding: 8px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .stat-box span {
+            color: #2ECC71;
+            font-size: 1.1rem;
+        }
+
+        .timer-container {
+            width: 100%;
+            height: 10px;
+            background: #E0E0E0;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: #2ECC71;
+            transition: width 0.1s linear, background 0.3s;
+        }
+
+        .customer-area {
+            background: #EBF5FB;
+            padding: 12px 15px;
+            border-bottom: 3px dashed #AED6F1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .customer-avatar {
+            font-size: 3.2rem;
+            background: white;
+            border-radius: 50%;
+            width: 65px;
+            height: 65px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+
+        .order-box {
+            flex: 1;
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            border: 2px solid #3498DB;
+            position: relative;
+        }
+
+        .order-title {
+            font-size: 0.8rem;
+            color: #7F8C8D;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .order-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .order-item {
+            background: #FEF9E7;
+            border: 1px solid #F1C40F;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .order-item.done {
+            background: #D5F5E3;
+            border-color: #2ECC71;
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .shelf-title {
+            text-align: center;
+            padding: 8px;
+            font-size: 0.85rem;
+            color: #555;
+            font-weight: bold;
+            background: #F8F9F9;
+        }
+
+        .shelf-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 12px;
+            flex: 1;
+            align-content: start;
+        }
+
+        .item-btn {
+            background: white;
+            border: 2px solid #E5E8E8;
+            border-bottom: 5px solid #BDC3C7;
+            border-radius: 14px;
+            padding: 10px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        .item-btn:active {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+
+        .item-emoji {
+            font-size: 2.2rem;
+            margin-bottom: 4px;
+        }
+
+        .item-name {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #2C3E50;
+            text-align: center;
+        }
+
+        .shake {
+            animation: shake 0.3s;
+            background: #FADBD8 !important;
+            border-color: #E74C3C !important;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .modal h2 {
+            font-size: 1.8rem;
+            color: #E67E22;
+            margin-bottom: 10px;
+        }
+
+        .modal p {
+            color: #555;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .play-btn {
+            background: #2ECC71;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+            width: 100%;
+        }
+
+        .play-btn:active {
+            transform: scale(0.97);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="header">
+        <h1>🏪 किराना एक्सप्रेस (Kirana Rush)</h1>
+    </div>
+    
+    <div class="stats-bar">
+        <div class="stat-box">स्कोर: <span id="score">0</span></div>
+        <div class="stat-box">लेवल: <span id="level">1</span></div>
+        <div class="stat-box">बेस्ट: <span id="highscore">0</span></div>
+    </div>
+
+    <div class="timer-container">
+        <div class="timer-bar" id="timer-bar"></div>
+    </div>
+
+    <div class="customer-area">
+        <div class="customer-avatar" id="customer-emoji">🧑🏽</div>
+        <div class="order-box">
+            <div class="order-title">ग्राहक की लिस्ट (जल्दी दें!):</div>
+            <div class="order-list" id="order-list"></div>
+        </div>
+    </div>
+
+    <div class="shelf-title">👇 दुकान की शेल्फ से सही सामान पर टैप करें 👇</div>
+
+    <div class="shelf-grid" id="shelf-grid"></div>
+</div>
+
+<div class="overlay" id="start-screen">
+    <div class="modal">
+        <h2>🏪 किराना एक्सप्रेस</h2>
+        <p>
+            ग्राहक की लिस्ट देखें और समय खत्म होने से पहले शेल्फ से सही सामान पर टैप करें!<br><br>
+            ✅ सही सामान = +10 पॉइंट<br>
+            ❌ गलत सामान = समय कम होगा!
+        </p>
+        <button class="play-btn" onclick="startGame()">खेल शुरू करें ▶️</button>
+    </div>
+</div>
+
+<div class="overlay hidden" id="gameover-screen">
+    <div class="modal">
+        <h2>⏰ समय समाप्त!</h2>
+        <p id="final-stats">आपका स्कोर: 0</p>
+        <button class="play-btn" onclick="startGame()">फिर से खेलें 🔄</button>
+    </div>
+</div>
+
+<script>
+    const ALL_ITEMS = [
+        { id: 'atta', name: 'आटा', emoji: '🌾' },
+        { id: 'rice', name: 'चावल', emoji: '🍚' },
+        { id: 'milk', name: 'दूध', emoji: '🥛' },
+        { id: 'bread', name: 'ब्रेड', emoji: '🍞' },
+        { id: 'biscuit', name: 'बिस्किट', emoji: '🍪' },
+        { id: 'soap', name: 'साबुन', emoji: '🧼' },
+        { id: 'tea', name: 'चाय पत्ती', emoji: '🍵' },
+        { id: 'oil', name: 'तेल', emoji: '🫗' },
+        { id: 'apple', name: 'सेब', emoji: '🍎' },
+        { id: 'banana', name: 'केला', emoji: '🍌' },
+        { id: 'chocolate', name: 'चॉकलेट', emoji: '🍫' },
+        { id: 'juice', name: 'जूस', emoji: '🧃' }
+    ];
+
+    const CUSTOMERS = ['🧑🏽', '👩🏽', '👵🏽', '👴🏽', '👦🏽', '👧🏽', '🧕🏽', '👳🏽‍♂️'];
+
+    let score = 0;
+    let level = 1;
+    let highscore = localStorage.getItem('kirana_highscore') || 0;
+    let currentOrder = [];
+    let timeLeft = 100;
+    let timerInterval = null;
+    let gameActive = false;
+
+    document.getElementById('highscore').innerText = highscore;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type, duration) {
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    function startGame() {
+        score = 0;
+        level = 1;
+        timeLeft = 100;
+        gameActive = true;
+        updateStats();
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('gameover-screen').classList.add('hidden');
+
+        renderShelf();
+        nextCustomer();
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (!gameActive) return;
+            let drainSpeed = 0.6 + (level * 0.15);
+            timeLeft -= drainSpeed;
+            updateTimerBar();
+
+            if (timeLeft <= 0) {
+                endGame();
+            }
+        }, 100);
+    }
+
+    function updateTimerBar() {
+        const bar = document.getElementById('timer-bar');
+        bar.style.width = Math.max(0, timeLeft) + '%';
+        if (timeLeft > 50) bar.style.background = '#2ECC71';
+        else if (timeLeft > 25) bar.style.background = '#F1C40F';
+        else bar.style.background = '#E74C3C';
+    }
+
+    function renderShelf() {
+        const grid = document.getElementById('shelf-grid');
+        grid.innerHTML = '';
+        let displayItems = [...ALL_ITEMS];
+        if (level >= 3) {
+            displayItems.sort(() => Math.random() - 0.5);
+        }
+
+        displayItems.forEach(item => {
+            const btn = document.createElement('div');
+            btn.className = 'item-btn';
+            btn.id = 'btn-' + item.id;
+            btn.innerHTML = `<div class="item-emoji">${item.emoji}</div><div class="item-name">${item.name}</div>`;
+            btn.onclick = () => selectItem(item.id, btn);
+            grid.appendChild(btn);
+        });
+    }
+
+    function nextCustomer() {
+        const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+        document.getElementById('customer-emoji').innerText = cust;
+
+        let orderCount = Math.min(5, 1 + Math.floor(level / 2) + (Math.random() > 0.5 ? 1 : 0));
+        currentOrder = [];
+
+        for (let i = 0; i < orderCount; i++) {
+            const randItem = ALL_ITEMS[Math.floor(Math.random() * ALL_ITEMS.length)];
+            const existing = currentOrder.find(o => o.id === randItem.id);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                currentOrder.push({ ...randItem, qty: 1, collected: 0 });
+            }
+        }
+        renderOrder();
+        if (level >= 3) renderShelf();
+    }
+
+    function renderOrder() {
+        const list = document.getElementById('order-list');
+        list.innerHTML = '';
+        currentOrder.forEach(item => {
+            const isDone = item.collected >= item.qty;
+            const badge = document.createElement('div');
+            badge.className = 'order-item' + (isDone ? ' done' : '');
+            badge.innerHTML = `${item.emoji} ${item.name} (${item.collected}/${item.qty})`;
+            list.appendChild(badge);
+        });
+    }
+
+    function selectItem(id, btnElement) {
+        if (!gameActive) return;
+
+        const target = currentOrder.find(o => o.id === id && o.collected < o.qty);
+
+        if (target) {
+            target.collected += 1;
+            score += 10;
+            timeLeft = Math.min(100, timeLeft + 4);
+            playTone(600, 'sine', 0.12);
+            renderOrder();
+
+            const allDone = currentOrder.every(o => o.collected >= o.qty);
+            if (allDone) {
+                score += 20;
+                timeLeft = Math.min(100, timeLeft + 12);
+                playTone(850, 'triangle', 0.25);
+
+                level = Math.floor(score / 100) + 1;
+                setTimeout(nextCustomer, 250);
+            }
+            updateStats();
+        } else {
+            timeLeft -= 8;
+            playTone(180, 'sawtooth', 0.25);
+            btnElement.classList.add('shake');
+            setTimeout(() => btnElement.classList.remove('shake'), 300);
+            updateTimerBar();
+        }
+    }
+
+    function updateStats() {
+        document.getElementById('score').innerText = score;
+        document.getElementById('level').innerText = level;
+        if (score > highscore) {
+            highscore = score;
+            localStorage.setItem('kirana_highscore', highscore);
+            document.getElementById('highscore').innerText = highscore;
+        }
+    }
+
+    function endGame() {
+        gameActive = false;
+        clearInterval(timerInterval);
+        playTone(150, 'sawtooth', 0.5);
+        document.getElementById('final-stats').innerHTML = `आपका स्कोर: <b>${score}</b><br>बेस्ट स्कोर: <b>${highscore}</b>`;
+        document.getElementById('gameover-screen').classList.remove('hidden');
+    }
+</script>
+</body>
+</html>
